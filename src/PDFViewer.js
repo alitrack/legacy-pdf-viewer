@@ -9,7 +9,6 @@ const PDFViewer = () => {
   const [pageNumber, setPageNumber] = useState(1);
   const [scale, setScale] = useState(1.0);
   const [rotation, setRotation] = useState(0); // Add rotation functionality
-  const [rendering, setRendering] = useState(false); // Add rendering state
   const canvasRef = useRef(null);
   const pdfRef = useRef(null);
   const renderTaskRef = useRef(null); // Add render task reference
@@ -40,8 +39,6 @@ const PDFViewer = () => {
       renderTaskRef.current.cancel();
     }
 
-    setRendering(true);
-
     pdf.getPage(pageNum).then((page) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
@@ -67,7 +64,6 @@ const PDFViewer = () => {
       renderTaskRef.current = renderTask;
 
       renderTask.promise.then(() => {
-        setRendering(false);
         renderTaskRef.current = null;
       }).catch((reason) => {
         // Rendering cancellation is normal
@@ -76,12 +72,10 @@ const PDFViewer = () => {
         } else {
           console.error('Rendering failed:', reason);
         }
-        setRendering(false);
         renderTaskRef.current = null;
       });
     }).catch((error) => {
       console.error('Failed to get page:', error);
-      setRendering(false);
     });
   }, [scale, rotation]);
 
@@ -229,7 +223,6 @@ const PDFViewer = () => {
     setPageNumber(1);
     setScale(1.0);
     setRotation(0);
-    setRendering(false);
 
     // Cancel ongoing render task
     if (renderTaskRef.current) {
